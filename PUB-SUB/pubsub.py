@@ -13,9 +13,9 @@ class Subscriber(ABC):
     def __init__(self, id : str):
         self._id = id
     @abstractmethod
-    def Notify(self, m : Message):
+    def notify(self, m : Message):
         # throw unimplemented error 
-        raise NotImplementedError("Subclass must implement Notify method")
+        raise NotImplementedError("Subclass must implement notify method")
     @property
     def id(self):
         return self._id
@@ -23,30 +23,30 @@ class Subscriber(ABC):
 class EmailSubscriber(Subscriber):
     def __init__(self,id:str):
         self._id = id 
-    def Notify(self, m : Message):
+    def notify(self, m : Message):
         print("message recived" , m.message, "this is ", self.id)
     def getId(self):
         return super().getId()
 class NotificationSystem:
     def __init__(self):
-        self.eventToSub ={}
-    def Publish (self,event :Event, m: Message):
-        subs = self.eventToSub.get(event,{})
+        self.event_to_subscribers ={}
+    def publish (self,event :Event, m: Message):
+        subs = self.event_to_subscribers.get(event,{})
         for sub in subs.values():
-            sub.Notify(m)
-    def Subscribe(self,event : Event, sub : Subscriber):
-        subscribers = self.eventToSub.setdefault(event,{})
+            sub.notify(m)
+    def subscribe(self,event : Event, sub : Subscriber):
+        subscribers = self.event_to_subscribers.setdefault(event,{})
         if sub.id  in subscribers:
             raise ValueError(f"{sub.id} already exist in the system.")
         subscribers[sub.id] = sub
 
-    def UnSubscribe(self, event: Event, sub: Subscriber):
-        subscribers = self.eventToSub.get(event)
+    def unsubscribe(self, event: Event, sub: Subscriber):
+        subscribers = self.event_to_subscribers.get(event)
         if sub.id not in subscribers:
             raise ValueError(f"{sub.id} does not exist in the system.")
         del subscribers[sub.id]
         if not subscribers:
-            del self.eventToSub[event]
+            del self.event_to_subscribers[event]
 
 
 
@@ -54,7 +54,7 @@ class Publisher():
     def __init__(self, n : NotificationSystem ):
         self.n = n 
     def publish(self,event:Event, message:Message):
-        self.n.Publish(event,message)
+        self.n.publish(event,message)
 
 
 
@@ -66,13 +66,13 @@ def main():
     sub1 = EmailSubscriber("Email1")
     sub2 = EmailSubscriber("Email2")
 
-    N.Subscribe(Event.PRIVATE,sub1)
+    N.subscribe(Event.PRIVATE,sub1)
     P1.publish(Event.PRIVATE,Message("message from P1"))
-    N.Subscribe(Event.GROUP,sub2)
-    N.Subscribe(Event.GROUP,sub1)
+    N.subscribe(Event.GROUP,sub2)
+    N.subscribe(Event.GROUP,sub1)
     P2.publish(Event.GROUP,Message("Message from P2 "))
 
-    N.UnSubscribe(Event.GROUP,sub1)
+    N.unsubscribe(Event.GROUP,sub1)
     P2.publish(Event.GROUP,Message("Message from P2 after removing sub 1"))
 
 
