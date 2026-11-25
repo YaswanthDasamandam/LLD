@@ -54,6 +54,9 @@ type Cart struct {
 	CartTotal    int64
 }
 type BenifitResult struct {
+	discount       int64
+	deliverywaived int64
+	cashback       int64
 }
 
 type Benifit interface {
@@ -77,10 +80,24 @@ func (b ApplyDiscount) ApplyPhase() string {
 type SubState int
 
 const (
-	Active SubState = iota
-	Canceled
-	Expired
+	StatusActive SubState = iota + 1 // Zero value is invalid , not Active
+	StatusCanceled
+	StatusExpired
 )
+
+func (s SubState) String() string {
+	switch s {
+	case StatusActive:
+		return "active"
+	case StatusCanceled:
+		return "canceled"
+	case StatusExpired:
+		return "expired"
+	default:
+		return "invalid"
+	}
+
+}
 
 type Subscription struct {
 	ID     int
@@ -92,7 +109,7 @@ type Subscription struct {
 }
 
 func (s Subscription) IsActive(now time.Time) bool {
-	return (s.Status == Active || s.Status == Canceled) &&
+	return (s.Status == StatusActive || s.Status == StatusCanceled) &&
 		!now.Before(s.Start) && now.Before(s.End)
 }
 
@@ -106,10 +123,31 @@ func (s *SubscriptionService) UpdateSub() {}
 
 func (s *SubscriptionService) CancelSub() {}
 
+func (s *SubscriptionService) GetByID() {}
+
 func main() {
 
-	u1 := User{Name: "Yash", ID: 1}
+	u1 := User{Name: "Name", ID: 1}
 
 	planrepo := Plans{plans: []Plan{}}
+
+	/*
+		flow is like
+		create user
+		create plan
+		create subscription
+
+		user takes subscription
+
+		Create a cart
+		apply the benifit to the cart
+
+		Merge the result.
+
+		user cancles subscription
+
+		change the date and update the result
+
+	*/
 
 }
