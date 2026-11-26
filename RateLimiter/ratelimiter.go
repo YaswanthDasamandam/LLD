@@ -1,0 +1,81 @@
+package main
+
+import (
+	"fmt"
+	"sync"
+	"time"
+)
+
+type RateLimiter interface {
+	Allow(key string, now time.Time) bool
+}
+
+// func NewRateLimiter(capacity int, refillRate float64) *RateLimiter
+
+// func (rl *RateLimiter) Allow() bool
+
+// in token bucket we have
+// map of key and count and last timestamp.
+// refill rate , capacity
+
+type UserTokens struct {
+	key         string
+	count       int
+	lastRequest time.Time
+}
+
+type TokenBucket struct {
+	buckets    map[string]UserTokens
+	capacity   int
+	refillRate int
+	mu         sync.Mutex
+}
+
+func (t *TokenBucket) Allow(key string, now time.Time) bool {
+
+	if key == "" {
+		return false
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	current, ok := t.buckets[key]
+	if !ok {
+		current = UserTokens{key: key, count: t.capacity, lastRequest: time.Now()}
+	}
+
+	elapsed := now.Sub(current.lastRequest).Seconds()
+	tokens := current.count + int(elapsed*float64(t.refillRate))
+	current.count = min(t.capacity, tokens)
+
+	if current.count == 0 {
+		t.buckets[key] = current
+		return false
+	}
+	current.count--
+	current.lastRequest = now
+	t.buckets[key] = current
+	return true
+}
+
+func NewTokenBucketRateLimiter(capacity int, refillRate int) RateLimiter {
+	return &TokenBucket{
+		capacity:   capacity,
+		refillRate: int(refillRate),
+		buckets:    map[string]UserTokens{},
+	}
+}
+
+func main() {
+	t := NewTokenBucketRateLimiter(10, 10)
+
+	for i := range 100 {
+		if t.Allow("Hi", time.Now()) {
+			fmt.Println("Request allowed ", i)
+		} else {
+			fmt.Println("Request did not allow", i)
+			time.Sleep(time.Second)
+		}
+
+	}
+
+}
