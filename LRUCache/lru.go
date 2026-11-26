@@ -25,6 +25,10 @@ type LRUCache struct {
 func (l *LRUCache) RemoveLast() bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	return l.helperRemoveLast()
+}
+
+func (l *LRUCache) helperRemoveLast() bool {
 	if l.tail.previous == l.head {
 		return false
 	}
@@ -39,6 +43,10 @@ func (l *LRUCache) RemoveLast() bool {
 func (l *LRUCache) MoveToTop(key string) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	return l.helperMoveToTop(key)
+}
+
+func (l *LRUCache) helperMoveToTop(key string) bool {
 	node, ok := l.store[key]
 	if !ok || node == nil {
 		return false
@@ -62,7 +70,7 @@ func (l *LRUCache) AddKey(key string, value string) bool {
 	node, ok := l.store[key]
 	if ok && node != nil {
 		node.value = value
-		l.MoveToTop(key)
+		l.helperMoveToTop(key)
 		return true
 	}
 
@@ -94,13 +102,17 @@ func (l *LRUCache) Searchkey(key string) (string, bool) {
 	if !ok || node == nil {
 		return "", false
 	}
-	l.MoveToTop(key)
+	l.helperMoveToTop(key)
 	return node.value, true
 }
 
 func (l *LRUCache) Remove(key string) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	return l.helperRemove(key)
+}
+
+func (l *LRUCache) helperRemove(key string) bool {
 	if l.len == 0 {
 		return false
 	}
