@@ -144,6 +144,8 @@ func NewLRUCache(cap int64) *LRUCache {
 }
 
 func (l *LRUCache) String() string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
 	var result strings.Builder
 
 	for node := l.head.next; node != l.tail; node = node.next {
