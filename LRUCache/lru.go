@@ -78,7 +78,7 @@ func (l *LRUCache) AddKey(key string, value string) bool {
 		return false
 	}
 	if l.len == l.cap {
-		l.RemoveLast()
+		l.helperRemoveLast()
 	}
 	node = &Node{key: key, value: value}
 	l.store[key] = node
