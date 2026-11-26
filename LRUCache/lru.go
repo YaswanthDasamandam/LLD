@@ -168,5 +168,4 @@ func main() {
 	l.AddKey("C", "3")
 	l.Searchkey("A")
 	fmt.Println(l)
-
 }
