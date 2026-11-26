@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"strings"
+	"sync"
 )
 
 type Node struct {
@@ -18,9 +19,12 @@ type LRUCache struct {
 	cap   int64
 	head  *Node
 	tail  *Node
+	mu    sync.Mutex
 }
 
 func (l *LRUCache) RemoveLast() bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
 	if l.tail.previous == l.head {
 		return false
 	}
@@ -33,6 +37,8 @@ func (l *LRUCache) RemoveLast() bool {
 }
 
 func (l *LRUCache) MoveToTop(key string) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
 	node, ok := l.store[key]
 	if !ok || node == nil {
 		return false
@@ -51,6 +57,8 @@ func (l *LRUCache) MoveToTop(key string) bool {
 }
 
 func (l *LRUCache) AddKey(key string, value string) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
 	node, ok := l.store[key]
 	if ok && node != nil {
 		node.value = value
@@ -77,6 +85,8 @@ func (l *LRUCache) AddKey(key string, value string) bool {
 }
 
 func (l *LRUCache) Searchkey(key string) (string, bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
 	if l.len == 0 {
 		return "", false
 	}
@@ -89,6 +99,8 @@ func (l *LRUCache) Searchkey(key string) (string, bool) {
 }
 
 func (l *LRUCache) Remove(key string) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
 	if l.len == 0 {
 		return false
 	}
