@@ -64,10 +64,10 @@ func (t *TokenBucket) Allow(key string, now time.Time) bool {
 func NewTokenBucketRateLimiter(capacity int, refillRate float64) (*TokenBucket, error) {
 	// Basic validation
 	if capacity <= 0 {
-		return nil, fmt.Errorf("Capacity cannot zero or less")
+		return nil, fmt.Errorf("capacity cannot zero or less")
 	}
 	if refillRate <= 0 {
-		return nil, fmt.Errorf("Refill rate cannot be zero or less")
+		return nil, fmt.Errorf("refill rate cannot be zero or less")
 	}
 	return &TokenBucket{
 		capacity:   capacity,
@@ -77,7 +77,10 @@ func NewTokenBucketRateLimiter(capacity int, refillRate float64) (*TokenBucket, 
 }
 
 func main() {
-	t, _ := NewTokenBucketRateLimiter(10, 10)
+	t, err := NewTokenBucketRateLimiter(10, 10)
+	if err != nil {
+		panic(err)
+	}
 
 	for i := range 20 {
 		if t.Allow("Hi", time.Now()) {
