@@ -48,7 +48,7 @@ func (t *TokenBucket) Allow(key string, now time.Time) bool {
 	current.count = min(float64(t.capacity), tokens)
 	current.lastRequest = now
 
-	if current.count == 0 {
+	if current.count < 1 {
 		t.buckets[key] = current
 		return false
 	}
