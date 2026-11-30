@@ -44,6 +44,10 @@ func (t *TokenBucket) Allow(key string, now time.Time) bool {
 	}
 
 	elapsed := now.Sub(current.lastRequest).Seconds()
+	
+	if elapsed < 0 {
+		elapsed = 0
+	}
 	tokens := current.count + elapsed*float64(t.refillRate)
 	current.count = min(float64(t.capacity), tokens)
 	current.lastRequest = now
