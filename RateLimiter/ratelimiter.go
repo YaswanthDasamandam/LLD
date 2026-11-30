@@ -61,16 +61,23 @@ func (t *TokenBucket) Allow(key string, now time.Time) bool {
 	return true
 }
 
-func NewTokenBucketRateLimiter(capacity int, refillRate float64) RateLimiter {
+func NewTokenBucketRateLimiter(capacity int, refillRate float64) (*TokenBucket, error) {
+	// Basic validation
+	if capacity <= 0 {
+		return nil, fmt.Errorf("Capacity cannot zero or less")
+	}
+	if refillRate <= 0 {
+		return nil, fmt.Errorf("Refill rate cannot be zero or less")
+	}
 	return &TokenBucket{
 		capacity:   capacity,
 		refillRate: refillRate,
 		buckets:    map[string]UserTokens{},
-	}
+	}, nil
 }
 
 func main() {
-	t := NewTokenBucketRateLimiter(10, 10)
+	t, _ := NewTokenBucketRateLimiter(10, 10)
 
 	for i := range 20 {
 		if t.Allow("Hi", time.Now()) {
