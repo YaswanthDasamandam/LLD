@@ -20,7 +20,7 @@ type RateLimiter interface {
 
 type UserTokens struct {
 	key         string
-	count       int
+	count       float64
 	lastRequest time.Time
 }
 
@@ -40,12 +40,12 @@ func (t *TokenBucket) Allow(key string, now time.Time) bool {
 	defer t.mu.Unlock()
 	current, ok := t.buckets[key]
 	if !ok {
-		current = UserTokens{key: key, count: t.capacity, lastRequest: now}
+		current = UserTokens{key: key, count: float64(t.capacity), lastRequest: now}
 	}
 
 	elapsed := now.Sub(current.lastRequest).Seconds()
-	tokens := current.count + int(elapsed*float64(t.refillRate))
-	current.count = min(t.capacity, tokens)
+	tokens := current.count + elapsed*float64(t.refillRate)
+	current.count = min(float64(t.capacity), tokens)
 
 	if current.count == 0 {
 		t.buckets[key] = current
