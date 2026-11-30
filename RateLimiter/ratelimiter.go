@@ -27,7 +27,7 @@ type UserTokens struct {
 type TokenBucket struct {
 	buckets    map[string]UserTokens
 	capacity   int
-	refillRate int
+	refillRate float64
 	mu         sync.Mutex
 }
 
@@ -44,7 +44,7 @@ func (t *TokenBucket) Allow(key string, now time.Time) bool {
 	}
 
 	elapsed := now.Sub(current.lastRequest).Seconds()
-	
+
 	if elapsed < 0 {
 		elapsed = 0
 	}
@@ -61,10 +61,10 @@ func (t *TokenBucket) Allow(key string, now time.Time) bool {
 	return true
 }
 
-func NewTokenBucketRateLimiter(capacity int, refillRate int) RateLimiter {
+func NewTokenBucketRateLimiter(capacity int, refillRate float64) RateLimiter {
 	return &TokenBucket{
 		capacity:   capacity,
-		refillRate: int(refillRate),
+		refillRate: refillRate,
 		buckets:    map[string]UserTokens{},
 	}
 }
@@ -72,7 +72,7 @@ func NewTokenBucketRateLimiter(capacity int, refillRate int) RateLimiter {
 func main() {
 	t := NewTokenBucketRateLimiter(10, 10)
 
-	for i := range 100 {
+	for i := range 20 {
 		if t.Allow("Hi", time.Now()) {
 			fmt.Println("Request allowed ", i)
 		} else {
