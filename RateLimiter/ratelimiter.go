@@ -40,7 +40,7 @@ func (t *TokenBucket) Allow(key string, now time.Time) bool {
 	defer t.mu.Unlock()
 	current, ok := t.buckets[key]
 	if !ok {
-		current = UserTokens{key: key, count: t.capacity, lastRequest: time.Now()}
+		current = UserTokens{key: key, count: t.capacity, lastRequest: now}
 	}
 
 	elapsed := now.Sub(current.lastRequest).Seconds()
