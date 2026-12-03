@@ -1,0 +1,30 @@
+[
+  {
+    "id": "q001",
+    "question": "Tell me about a challenging project you worked on.",
+    "facts": [
+      "Built a document intelligence system.",
+      "Used an LLM to extract information from documents.",
+      "Implemented retrieval to improve extraction quality and reduce processing cost."
+    ],
+    "answers": {
+      "go": "I focused on building reliable backend services and designing the processing workflow.",
+      "python": "I focused on document processing, data extraction, and integrating the LLM pipeline.",
+      "ai": "I worked on the RAG pipeline, retrieval strategy, and LLM-based information extraction."
+    }
+  },
+  {
+    "id": "q002",
+    "question": "Tell me about a production issue you resolved.",
+    "facts": [
+      "A large reconciliation file caused high memory consumption.",
+      "Excessive debug logging and recursive processing contributed to the issue.",
+      "Improved the implementation by reducing unnecessary logging and processing files in chunks."
+    ],
+    "answers": {
+      "go": "I focused on backend resource management and improving system reliability.",
+      "python": "I focused on debugging the file-processing workflow and improving memory efficiency.",
+      "ai": "I focused on making the data-processing pipeline more reliable and efficient."
+    }
+  }
+]
